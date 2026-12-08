@@ -5,11 +5,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.ternakku.auth.LoginScreen
+import com.example.ternakku.navigation.AppNavigation
 import com.example.ternakku.ui.theme.TernakKUTheme
 
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -17,7 +16,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             TernakKUTheme {
-                LoginScreen()
+                AppNavigation()
             }
         }
     }
