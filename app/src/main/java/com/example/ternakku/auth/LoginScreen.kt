@@ -45,7 +45,7 @@ private val DarkText = Color(0xFF263238)
 private val GrayText = Color(0xFF757575)
 
 @Composable
-fun LoginScreen() {
+fun LoginScreen(onLoginSuccess: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -217,10 +217,10 @@ fun LoginScreen() {
 
                     passwordError = password.isBlank()
 
-                    message = if (!emailError && !passwordError) {
-                        "Form valid. Login API akan diintegrasikan selanjutnya."
+                    if (!emailError && !passwordError) {
+                        onLoginSuccess()
                     } else {
-                        ""
+                        message = ""
                     }
                 },
                 modifier = Modifier
@@ -267,6 +267,6 @@ fun LoginScreen() {
 @Composable
 fun LoginPreview() {
     TernakKUTheme {
-        LoginScreen()
+        LoginScreen(onLoginSuccess = {})
     }
 }
