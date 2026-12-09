@@ -7,11 +7,18 @@ object RetrofitClient {
 
     private const val BASE_URL = "http://192.168.101.27:3000/api/v1/"
 
-    val instance: ApiService by lazy {
+    private val retrofit: Retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-            .create(ApiService::class.java)
+    }
+
+    val instance: ApiService by lazy {
+        retrofit.create(ApiService::class.java)
+    }
+
+    val hewanInstance: HewanApiService by lazy {
+        retrofit.create(HewanApiService::class.java)
     }
 }
