@@ -1,3 +1,4 @@
+
 package com.example.ternakku.auth
 
 import androidx.compose.foundation.background
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -24,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +40,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ternakku.data.repository.AuthRepository
 import com.example.ternakku.ui.theme.TernakKUTheme
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.io.IOException
 
 private val PrimaryGreen = Color(0xFF2E7D32)
 private val LightGreen = Color(0xFFE8F5E9)
@@ -46,6 +53,7 @@ private val GrayText = Color(0xFF757575)
 
 @Composable
 fun LoginScreen(onLoginSuccess: () -> Unit) {
+
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -53,6 +61,10 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     var emailError by remember { mutableStateOf(false) }
     var passwordError by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+
+    val repository = remember { AuthRepository() }
+    val coroutineScope = rememberCoroutineScope()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -66,6 +78,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+
             Spacer(modifier = Modifier.height(35.dp))
 
             // Logo aplikasi
@@ -143,7 +156,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Email
                 ),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(14.dp),
+                enabled = !isLoading
             )
 
             if (emailError) {
@@ -193,7 +207,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Password
                 ),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(14.dp),
+                enabled = !isLoading
             )
 
             if (passwordError) {
@@ -212,39 +227,99 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
             // Tombol login
             Button(
                 onClick = {
+
                     emailError = !email.contains("@") ||
                             !email.substringAfter("@", "").contains(".")
 
                     passwordError = password.isBlank()
 
+                    message = ""
+
                     if (!emailError && !passwordError) {
-                        onLoginSuccess()
-                    } else {
-                        message = ""
+
+                        coroutineScope.launch {
+                            isLoading = true
+
+                            try {
+                                val response = repository.login(
+                                    email = email.trim(),
+                                    password = password
+                                )
+
+                                if (response.isSuccessful) {
+
+                                    val result = response.body()
+
+                                    if (result != null && result.token.isNotBlank()) {
+                                        message = ""
+                                        onLoginSuccess()
+                                    } else {
+                                        message = "Respons login dari server tidak valid."
+                                    }
+
+                                } else {
+
+                                    val errorResponse =
+                                        response.errorBody()?.string()
+
+                                    val errorMessage = try {
+                                        JSONObject(errorResponse ?: "")
+                                            .optString(
+                                                "message",
+                                                "Login gagal. Periksa akun Anda."
+                                            )
+                                    } catch (e: Exception) {
+                                        "Login gagal. Periksa email dan password Anda."
+                                    }
+
+                                    message = errorMessage
+                                }
+
+                            } catch (e: IOException) {
+                                message = "Tidak dapat terhubung ke server. Periksa jaringan Anda."
+
+                            } catch (e: Exception) {
+                                message = "Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}"
+
+                            } finally {
+                                isLoading = false
+                            }
+                        }
                     }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp),
+                enabled = !isLoading,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryGreen
                 )
             ) {
-                Text(
-                    text = "Masuk",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
+
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = "Masuk",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
             }
 
+            // Pesan hasil login
             if (message.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = message,
-                    color = PrimaryGreen,
+                    color = MaterialTheme.colorScheme.error,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center
                 )
