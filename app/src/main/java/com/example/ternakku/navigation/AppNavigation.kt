@@ -8,19 +8,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.example.ternakku.auth.LoginScreen
 import com.example.ternakku.dashboard.DashboardScreen
 import com.example.ternakku.data.local.TokenManager
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 object Routes {
     const val SPLASH = "splash"
@@ -30,13 +30,14 @@ object Routes {
 
 @Composable
 fun AppNavigation() {
-
     val navController = rememberNavController()
     val context = LocalContext.current
 
     val tokenManager = remember {
         TokenManager(context.applicationContext)
     }
+
+    val coroutineScope = rememberCoroutineScope()
 
     var startDestination by remember {
         mutableStateOf(Routes.SPLASH)
@@ -46,7 +47,6 @@ fun AppNavigation() {
         mutableStateOf(true)
     }
 
-    // Memeriksa token saat aplikasi dibuka
     LaunchedEffect(Unit) {
         try {
             val savedToken = tokenManager.token.first()
@@ -71,12 +71,10 @@ fun AppNavigation() {
             CircularProgressIndicator()
         }
     } else {
-
         NavHost(
             navController = navController,
             startDestination = startDestination
         ) {
-
             composable(Routes.LOGIN) {
                 LoginScreen(
                     onLoginSuccess = {
@@ -91,7 +89,20 @@ fun AppNavigation() {
             }
 
             composable(Routes.DASHBOARD) {
-                DashboardScreen()
+                DashboardScreen(
+                    onLogout = {
+                        coroutineScope.launch {
+                            tokenManager.clearToken()
+
+                            navController.navigate(Routes.LOGIN) {
+                                popUpTo(Routes.DASHBOARD) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                )
             }
         }
     }
