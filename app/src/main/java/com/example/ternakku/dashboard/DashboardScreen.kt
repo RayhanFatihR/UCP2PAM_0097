@@ -1,3 +1,4 @@
+
 package com.example.ternakku.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,8 @@ import com.example.ternakku.data.local.TokenManager
 
 @Composable
 fun DashboardScreen(
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onOpenHewan: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -37,6 +39,10 @@ fun DashboardScreen(
     }
 
     val username by tokenManager.username.collectAsState(initial = "")
+
+    val namaPengguna = username?.ifBlank {
+        "Peternak"
+    } ?: "Peternak"
 
     val greenColor = Color(0xFF2E7D32)
 
@@ -64,7 +70,7 @@ fun DashboardScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Selamat Datang, ${username ?: "Peternak"}!",
+            text = "Selamat Datang, $namaPengguna!",
             fontSize = 23.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -100,13 +106,28 @@ fun DashboardScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Login berhasil! Kamu sekarang berada di halaman utama TernakKU.",
+                    text = "Kelola peternakanmu dengan mudah melalui aplikasi TernakKU.",
                     textAlign = TextAlign.Center
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = onOpenHewan,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = greenColor
+            )
+        ) {
+            Text(
+                text = "🐄 Kelola Data Hewan",
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(
             onClick = onLogout,

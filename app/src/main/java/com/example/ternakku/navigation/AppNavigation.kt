@@ -1,7 +1,8 @@
 
 package com.example.ternakku.navigation
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.ternakku.auth.LoginScreen
 import com.example.ternakku.dashboard.DashboardScreen
 import com.example.ternakku.data.local.TokenManager
+import com.example.ternakku.hewan.HewanListScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -27,60 +29,47 @@ object Routes {
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val DASHBOARD = "dashboard"
+    const val HEWAN = "hewan"
 }
 
 @Composable
 fun AppNavigation() {
-
-    val navController = rememberNavController()
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
 
     val tokenManager = remember {
         TokenManager(context.applicationContext)
     }
 
+    val navController = rememberNavController()
+    val coroutineScope = rememberCoroutineScope()
+
     var startDestination by remember {
         mutableStateOf(Routes.SPLASH)
     }
 
-    var isCheckingSession by remember {
-        mutableStateOf(true)
-    }
-
-    // Memeriksa token ketika aplikasi dibuka
     LaunchedEffect(Unit) {
-        try {
-            val savedToken = tokenManager.token.first()
+        val token = tokenManager.token.first()
 
-            startDestination = if (!savedToken.isNullOrBlank()) {
-                Routes.DASHBOARD
-            } else {
-                Routes.LOGIN
-            }
-        } catch (e: Exception) {
-            startDestination = Routes.LOGIN
-        } finally {
-            isCheckingSession = false
+        startDestination = if (token.isNullOrBlank()) {
+            Routes.LOGIN
+        } else {
+            Routes.DASHBOARD
         }
     }
 
-    if (isCheckingSession) {
-
-        Box(
+    if (startDestination == Routes.SPLASH) {
+        Column(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             CircularProgressIndicator()
         }
-
     } else {
-
         NavHost(
             navController = navController,
             startDestination = startDestination
         ) {
-
             composable(Routes.LOGIN) {
                 LoginScreen(
                     onLoginSuccess = {
@@ -98,20 +87,26 @@ fun AppNavigation() {
                 DashboardScreen(
                     onLogout = {
                         coroutineScope.launch {
-                            try {
-                                tokenManager.clearToken()
+                            tokenManager.clearToken()
 
-                                navController.navigate(Routes.LOGIN) {
-                                    popUpTo(Routes.DASHBOARD) {
-                                        inclusive = true
-                                    }
-                                    launchSingleTop = true
+                            navController.navigate(Routes.LOGIN) {
+                                popUpTo(Routes.DASHBOARD) {
+                                    inclusive = true
                                 }
-                            } catch (e: Exception) {
-                                // Jika penghapusan token gagal,
-                                // pengguna tetap berada di Dashboard.
+                                launchSingleTop = true
                             }
                         }
+                    },
+                    onOpenHewan = {
+                        navController.navigate(Routes.HEWAN)
+                    }
+                )
+            }
+
+            composable(Routes.HEWAN) {
+                HewanListScreen(
+                    onBack = {
+                        navController.popBackStack()
                     }
                 )
             }
