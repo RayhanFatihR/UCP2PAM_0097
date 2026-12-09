@@ -1,3 +1,4 @@
+
 package com.example.ternakku.navigation
 
 import androidx.compose.foundation.layout.Box
@@ -30,14 +31,14 @@ object Routes {
 
 @Composable
 fun AppNavigation() {
+
     val navController = rememberNavController()
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     val tokenManager = remember {
         TokenManager(context.applicationContext)
     }
-
-    val coroutineScope = rememberCoroutineScope()
 
     var startDestination by remember {
         mutableStateOf(Routes.SPLASH)
@@ -47,6 +48,7 @@ fun AppNavigation() {
         mutableStateOf(true)
     }
 
+    // Memeriksa token ketika aplikasi dibuka
     LaunchedEffect(Unit) {
         try {
             val savedToken = tokenManager.token.first()
@@ -64,17 +66,21 @@ fun AppNavigation() {
     }
 
     if (isCheckingSession) {
+
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             CircularProgressIndicator()
         }
+
     } else {
+
         NavHost(
             navController = navController,
             startDestination = startDestination
         ) {
+
             composable(Routes.LOGIN) {
                 LoginScreen(
                     onLoginSuccess = {
@@ -92,13 +98,18 @@ fun AppNavigation() {
                 DashboardScreen(
                     onLogout = {
                         coroutineScope.launch {
-                            tokenManager.clearToken()
+                            try {
+                                tokenManager.clearToken()
 
-                            navController.navigate(Routes.LOGIN) {
-                                popUpTo(Routes.DASHBOARD) {
-                                    inclusive = true
+                                navController.navigate(Routes.LOGIN) {
+                                    popUpTo(Routes.DASHBOARD) {
+                                        inclusive = true
+                                    }
+                                    launchSingleTop = true
                                 }
-                                launchSingleTop = true
+                            } catch (e: Exception) {
+                                // Jika penghapusan token gagal,
+                                // pengguna tetap berada di Dashboard.
                             }
                         }
                     }
