@@ -1,3 +1,4 @@
+
 package com.example.ternakku.auth
 
 import androidx.compose.foundation.background
@@ -66,7 +67,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
     val repository = remember { AuthRepository() }
     val coroutineScope = rememberCoroutineScope()
-
     val context = LocalContext.current
 
     val tokenManager = remember(context) {
@@ -144,7 +144,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(25.dp))
 
-            // Input email
             OutlinedTextField(
                 value = email,
                 onValueChange = {
@@ -177,7 +176,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Input password
             OutlinedTextField(
                 value = password,
                 onValueChange = {
@@ -228,10 +226,8 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Tombol login
             Button(
                 onClick = {
-
                     emailError = !email.contains("@") ||
                             !email.substringAfter("@", "").contains(".")
 
@@ -239,7 +235,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                     message = ""
 
                     if (!emailError && !passwordError) {
-
                         coroutineScope.launch {
                             isLoading = true
 
@@ -250,14 +245,11 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                                 )
 
                                 if (response.isSuccessful) {
-
                                     val result = response.body()
 
                                     if (result != null &&
                                         result.token.isNotBlank()
                                     ) {
-
-                                        // Simpan JWT dan informasi pengguna
                                         tokenManager.saveToken(
                                             token = result.token,
                                             userId = result.user.id,
@@ -266,13 +258,10 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                                         message = ""
                                         onLoginSuccess()
-
                                     } else {
                                         message = "Respons login dari server tidak valid."
                                     }
-
                                 } else {
-
                                     val errorResponse =
                                         response.errorBody()?.string()
 
@@ -286,15 +275,12 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                                         "Login gagal. Periksa email dan password Anda."
                                     }
                                 }
-
                             } catch (e: IOException) {
                                 message = "Tidak dapat terhubung ke server. Periksa jaringan Anda."
-
                             } catch (e: Exception) {
                                 message = "Terjadi kesalahan: ${
                                     e.localizedMessage ?: "Silakan coba lagi."
                                 }"
-
                             } finally {
                                 isLoading = false
                             }
@@ -310,7 +296,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                     containerColor = PrimaryGreen
                 )
             ) {
-
                 if (isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
@@ -327,7 +312,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 }
             }
 
-            // Pesan hasil login
             if (message.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
 

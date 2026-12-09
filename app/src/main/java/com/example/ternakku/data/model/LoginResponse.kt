@@ -7,6 +7,6 @@ data class LoginResponse(
 )
 
 data class User(
-    val id: Int,
+    val id: String,
     val username: String
 )
