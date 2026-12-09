@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 fun DashboardScreen(
     onLogout: () -> Unit
 ) {
+    val greenColor = Color(0xFF2E7D32)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -42,16 +44,22 @@ fun DashboardScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Selamat Datang di TernakKU!",
-            style = MaterialTheme.typography.headlineSmall,
+            text = "TernakKU",
+            fontSize = 30.sp,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            color = greenColor
+        )
+
+        Text(
+            text = "Selamat Datang!",
+            fontSize = 22.sp,
+            fontWeight = FontWeight.SemiBold
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Kelola informasi peternakan Anda dengan mudah.",
+            text = "Kelola informasi peternakanmu dengan mudah melalui aplikasi TernakKU.",
             textAlign = TextAlign.Center,
             color = Color.Gray
         )
@@ -65,21 +73,21 @@ fun DashboardScreen(
             )
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
+                modifier = Modifier.padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Dashboard Berhasil Dibuka!",
+                    text = "Dashboard",
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF2E7D32)
+                    color = greenColor
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Anda berhasil masuk ke aplikasi TernakKU."
+                    text = "Login berhasil! Kamu sekarang berada di halaman utama TernakKU.",
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -93,7 +101,10 @@ fun DashboardScreen(
                 containerColor = Color(0xFFC62828)
             )
         ) {
-            Text("Keluar")
+            Text(
+                text = "Keluar",
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
