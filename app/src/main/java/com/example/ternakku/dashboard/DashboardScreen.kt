@@ -1,4 +1,3 @@
-
 package com.example.ternakku.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
@@ -12,21 +11,33 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ternakku.data.local.TokenManager
 
 @Composable
 fun DashboardScreen(
     onLogout: () -> Unit
 ) {
+    val context = LocalContext.current
+
+    val tokenManager = remember {
+        TokenManager(context.applicationContext)
+    }
+
+    val username by tokenManager.username.collectAsState(initial = "")
+
     val greenColor = Color(0xFF2E7D32)
 
     Column(
@@ -50,18 +61,21 @@ fun DashboardScreen(
             color = greenColor
         )
 
+        Spacer(modifier = Modifier.height(20.dp))
+
         Text(
-            text = "Selamat Datang!",
-            fontSize = 22.sp,
-            fontWeight = FontWeight.SemiBold
+            text = "Selamat Datang, ${username ?: "Peternak"}!",
+            fontSize = 23.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Kelola informasi peternakanmu dengan mudah melalui aplikasi TernakKU.",
-            textAlign = TextAlign.Center,
-            color = Color.Gray
+            text = "Senang melihatmu kembali di TernakKU.",
+            color = Color.Gray,
+            textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(32.dp))
