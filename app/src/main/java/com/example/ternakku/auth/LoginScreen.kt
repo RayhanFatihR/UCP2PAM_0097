@@ -1,4 +1,3 @@
-
 package com.example.ternakku.auth
 
 import androidx.compose.foundation.background
@@ -31,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ternakku.data.local.TokenManager
 import com.example.ternakku.data.repository.AuthRepository
 import com.example.ternakku.ui.theme.TernakKUTheme
 import kotlinx.coroutines.launch
@@ -66,6 +67,12 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     val repository = remember { AuthRepository() }
     val coroutineScope = rememberCoroutineScope()
 
+    val context = LocalContext.current
+
+    val tokenManager = remember(context) {
+        TokenManager(context.applicationContext)
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = Color.White
@@ -81,7 +88,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(35.dp))
 
-            // Logo aplikasi
             Box(
                 modifier = Modifier
                     .size(90.dp)
@@ -99,7 +105,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Nama aplikasi
             Text(
                 text = "TernakKU",
                 fontSize = 32.sp,
@@ -118,7 +123,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
             Spacer(modifier = Modifier.height(40.dp))
 
-            // Judul login
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -232,7 +236,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                             !email.substringAfter("@", "").contains(".")
 
                     passwordError = password.isBlank()
-
                     message = ""
 
                     if (!emailError && !passwordError) {
@@ -250,9 +253,20 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
 
                                     val result = response.body()
 
-                                    if (result != null && result.token.isNotBlank()) {
+                                    if (result != null &&
+                                        result.token.isNotBlank()
+                                    ) {
+
+                                        // Simpan JWT dan informasi pengguna
+                                        tokenManager.saveToken(
+                                            token = result.token,
+                                            userId = result.user.id,
+                                            username = result.user.username
+                                        )
+
                                         message = ""
                                         onLoginSuccess()
+
                                     } else {
                                         message = "Respons login dari server tidak valid."
                                     }
@@ -262,7 +276,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                                     val errorResponse =
                                         response.errorBody()?.string()
 
-                                    val errorMessage = try {
+                                    message = try {
                                         JSONObject(errorResponse ?: "")
                                             .optString(
                                                 "message",
@@ -271,15 +285,15 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                                     } catch (e: Exception) {
                                         "Login gagal. Periksa email dan password Anda."
                                     }
-
-                                    message = errorMessage
                                 }
 
                             } catch (e: IOException) {
                                 message = "Tidak dapat terhubung ke server. Periksa jaringan Anda."
 
                             } catch (e: Exception) {
-                                message = "Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}"
+                                message = "Terjadi kesalahan: ${
+                                    e.localizedMessage ?: "Silakan coba lagi."
+                                }"
 
                             } finally {
                                 isLoading = false
